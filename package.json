@@ -1,0 +1,40 @@
+{
+  "name": "adventofcode-template",
+  "version": "1.0.0",
+  "description": "Advent of Code TypeScript template",
+  "type": "module",
+  "imports": {
+    "#utils": "./src/utils/index.ts",
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "solve": "node --env-file-if-exists=.env src/cli/solve.ts",
+    "init-day": "node --env-file-if-exists=.env src/cli/init-day.ts",
+    "test": "node src/cli/test.ts",
+    "watch": "node src/cli/test.ts --watch",
+    "readme": "node --env-file-if-exists=.env src/cli/readme.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.25.1",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.25.1"
+}

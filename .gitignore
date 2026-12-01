@@ -1,0 +1,5 @@
+node_modules/
+.env
+# Personal puzzle data: AoC asks that inputs are not shared publicly
+src/days/*/input.txt
+src/days/*/part*/answer.txt
