@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { listDays, listParts, pad, partDir, inputFile } from '#lib/paths.ts';
+import { listDays, listExamples, listParts, pad, partDir, inputFile } from '#lib/paths.ts';
 
 const dayFilter = process.env.AOC_DAY ? Number(process.env.AOC_DAY) : undefined;
 const partFilter = process.env.AOC_PART ? Number(process.env.AOC_PART) : undefined;
@@ -25,16 +25,20 @@ for (const day of days) {
   describe(`Day ${pad(day)}`, () => {
     for (const part of listParts(day).filter((p) => !partFilter || p === partFilter)) {
       const dir = partDir(day, part);
-      const example = resolve(dir, 'example.txt');
-      const expected = readTrim(resolve(dir, 'example.answer.txt'));
+      const examples = listExamples(dir);
 
-      if (expected === '' || readTrim(example) === '') {
-        it.todo(`puzzle ${part}: example`);
-      } else {
-        it(`puzzle ${part}: example`, async () => {
-          const solve = await load(day, part);
-          expect(String(await solve(readFileSync(example, 'utf8')))).toBe(expected);
-        });
+      if (examples.length === 0) it.todo(`puzzle ${part}: example`);
+
+      for (const { name, file, expected, shared } of examples) {
+        const label = `${name}${shared ? ' (shared)' : ''}`;
+        if (expected === '' || readTrim(file) === '') {
+          it.todo(`puzzle ${part}: ${label}`);
+        } else {
+          it(`puzzle ${part}: ${label}`, async () => {
+            const solve = await load(day, part);
+            expect(String(await solve(readFileSync(file, 'utf8')))).toBe(expected);
+          });
+        }
       }
 
       const real = readTrim(resolve(dir, 'answer.txt'));

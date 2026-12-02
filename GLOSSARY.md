@@ -7,3 +7,5 @@
 **Input**: The personal, per-user data set the Advent of Code site serves for a Day. It is not meant to be shared publicly.
 
 **Example**: The small sample data shown in a Puzzle's text, with a known answer. Used to check a solution before running it on the Input.
+
+**Shared Example**: An Example whose input sits in the Day folder and counts for both Puzzles. Each Puzzle keeps its own answer for it.

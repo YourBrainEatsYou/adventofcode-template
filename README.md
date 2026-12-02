@@ -27,9 +27,12 @@ cp .env.example .env   # paste your AoC session cookie as AOC_SESSION
 | ----------------------------------- | ------------------------------------------------- |
 | `pnpm init-day 3`                   | Scaffold Day 3 and download its Input             |
 | `pnpm init-day 3 --shared`          | Same, plus a `shared.ts` both Puzzles import from |
+| `pnpm example 3 1 42`               | Add an Example to Day 3 Puzzle 1 (paste, Ctrl-D)  |
+| `pnpm example 3 1 42 -i abc`        | Same, Example given inline                        |
+| `pnpm example 3 shared 42 99`       | Example for both Puzzles, with both answers       |
 | `pnpm solve`                        | Run every Day, with a timing summary              |
 | `pnpm solve 3` / `pnpm solve 3 1`   | Run Day 3 / only Puzzle 1 of Day 3                |
-| `pnpm solve 3 1 --example`          | Run against the Example instead of the Input      |
+| `pnpm solve 3 1 --example`          | Run against the Examples instead of the Input     |
 | `pnpm test [day] [part]`            | Check Examples (and recorded answers) with vitest |
 | `pnpm watch 3 1`                    | Same as `pnpm test 3 1 --watch`                   |
 | `pnpm readme`                       | Regenerate the Day log below                      |
@@ -43,16 +46,18 @@ cp .env.example .env   # paste your AoC session cookie as AOC_SESSION
 src/days/03/input.txt             personal Input (gitignored, auto-downloaded)
 src/days/03/shared.ts             optional (init-day --shared): code shared by both Puzzles
 src/days/03/part1/solution.ts     export default function solve(input)
-src/days/03/part1/example.txt     Example from the puzzle text
-src/days/03/part1/example.answer.txt   its expected answer
+src/days/03/example.txt           shared Example: counts for both Puzzles
+src/days/03/part1/example.answer.txt   its answer for Puzzle 1 (part2/ has Puzzle 2's)
+src/days/03/part1/example2.txt    Example for Puzzle 1 only (a Puzzle's own wins on a name clash)
+src/days/03/part1/example2.answer.txt  … each example<suffix>.txt paired with example<suffix>.answer.txt
 src/days/03/part1/answer.txt      optional: real answer once AoC accepted it (gitignored)
 ```
 
 Shared code is imported through aliases (`package.json` → `imports`), not relative paths:
 
 ```ts
-import { ensureInput } from '#lib/aoc.ts';
 import { lines, grid } from '#utils';
+import { ensureInput } from '#lib/aoc.ts';
 ```
 
 ## 🌋 Challenges

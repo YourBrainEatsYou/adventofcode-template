@@ -13,12 +13,10 @@ const timings = existsSync(TIMINGS_FILE) ? JSON.parse(readFileSync(TIMINGS_FILE,
 const readme = readFileSync(readmeFile, 'utf8');
 
 // Keep an emoji you added by hand to a Day heading across regenerations.
-const emojiFor = (day: number) =>
-  new RegExp(`^### (\\S+) \\[Day ${day}\\b`, 'm').exec(readme)?.[1];
+const emojiFor = (day: number) => new RegExp(`^### (\\S+) \\[Day ${day}\\b`, 'm').exec(readme)?.[1];
 
 // If the title can't be fetched (offline), keep the one already in the README.
-const titleFor = (day: number) =>
-  new RegExp(`\\[Day ${day}: ([^\\]]+)\\]`).exec(readme)?.[1];
+const titleFor = (day: number) => new RegExp(`\\[Day ${day}: ([^\\]]+)\\]`).exec(readme)?.[1];
 
 const sections: string[] = [];
 for (const day of listDays()) {

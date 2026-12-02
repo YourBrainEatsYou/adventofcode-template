@@ -10,9 +10,10 @@
   "scripts": {
     "solve": "node --env-file-if-exists=.env src/cli/solve.ts",
     "init-day": "node --env-file-if-exists=.env src/cli/init-day.ts",
+    "example": "node src/cli/add-example.ts",
     "test": "node src/cli/test.ts",
     "watch": "node src/cli/test.ts --watch",
-    "readme": "node --env-file-if-exists=.env src/cli/readme.ts",
+    "readme": "node --env-file-if-exists=.env src/cli/readme.ts && oxfmt",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",

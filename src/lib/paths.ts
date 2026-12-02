@@ -1,5 +1,5 @@
-import { existsSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 
 export type Part = 1 | 2;
 
@@ -38,4 +38,52 @@ export function parseSelection(positionals: string[]): { day?: number; part?: Pa
     throw new Error(`Invalid part "${partArg}" (expected 1 or 2)`);
   }
   return { day, part };
+}
+
+/**
+ * An Example of a Puzzle: its input file and the expected answer ('' if not known yet).
+ * `shared` Examples live in the Day folder and count for both Puzzles.
+ */
+export type Example = { name: string; file: string; expected: string; shared: boolean };
+
+const isExampleInput = (f: string) =>
+  f.startsWith('example') && f.endsWith('.txt') && !f.endsWith('.answer.txt');
+
+/** `example<suffix>` names of the Example inputs in a folder. */
+const exampleNames = (dir: string): string[] =>
+  existsSync(dir)
+    ? readdirSync(dir)
+        .filter(isExampleInput)
+        .map((f) => f.slice(0, -'.txt'.length))
+    : [];
+
+/**
+ * Examples of a Puzzle: every `example<suffix>.txt` in the Puzzle folder, plus the shared ones in
+ * its Day folder (a Puzzle's own Example wins on a name clash). The answer is always read from
+ * `example<suffix>.answer.txt` in the Puzzle folder.
+ */
+export function listExamples(dir: string): Example[] {
+  const sharedDir = dirname(dir);
+  const own = exampleNames(dir);
+  const fromDay = exampleNames(sharedDir).filter((name) => !own.includes(name));
+
+  return [
+    ...own.map((name) => ({ name, base: dir, shared: false })),
+    ...fromDay.map((name) => ({ name, base: sharedDir, shared: true })),
+  ]
+    .map(({ name, base, shared }) => {
+      const answer = resolve(dir, `${name}.answer.txt`);
+      const expected = existsSync(answer) ? readFileSync(answer, 'utf8').trim() : '';
+      return { name, file: resolve(base, `${name}.txt`), expected, shared };
+    })
+    .toSorted((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+}
+
+/** First Example name (`example`, `example2`, …) not used yet in any of the given folders. */
+export function nextExampleName(dirs: string[]): string {
+  const taken = new Set(dirs.flatMap(exampleNames));
+  if (!taken.has('example')) return 'example';
+  let n = 2;
+  while (taken.has(`example${n}`)) n++;
+  return `example${n}`;
 }

@@ -53,8 +53,6 @@ for (const part of [1, 2] as const) {
     resolve(dir, 'solution.ts'),
     withShared ? SOLUTION_WITH_SHARED_TEMPLATE : SOLUTION_TEMPLATE,
   );
-  writeIfMissing(resolve(dir, 'example.txt'), '');
-  writeIfMissing(resolve(dir, 'example.answer.txt'), '');
 }
 console.log(`📁 Day ${pad(day)} scaffolded in src/days/${pad(day)}`);
 
