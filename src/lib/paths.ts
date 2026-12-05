@@ -7,6 +7,12 @@ export const ROOT = resolve(import.meta.dirname, '../..');
 export const DAYS_DIR = resolve(ROOT, 'src/days');
 export const TIMINGS_FILE = resolve(ROOT, 'timings.json');
 
+/** Last recorded time in ms per Day (`"03"`) and Puzzle, as `pnpm solve` writes it. */
+export type Timings = Record<string, Partial<Record<Part, number>>>;
+
+export const readTimings = (): Timings =>
+  existsSync(TIMINGS_FILE) ? JSON.parse(readFileSync(TIMINGS_FILE, 'utf8')) : {};
+
 export const pad = (day: number): string => String(day).padStart(2, '0');
 export const dayDir = (day: number): string => resolve(DAYS_DIR, pad(day));
 export const inputFile = (day: number): string => resolve(dayDir(day), 'input.txt');
@@ -86,4 +92,18 @@ export function nextExampleName(dirs: string[]): string {
   let n = 2;
   while (taken.has(`example${n}`)) n++;
   return `example${n}`;
+}
+
+/**
+ * vitest include globs for `pnpm test [day] [part]`: everything, or a Day's Examples plus the unit
+ * tests (`*.test.ts`) in its folder. A Puzzle gets the Day-level ones and its own, not the other
+ * Puzzle's.
+ */
+export function testGlobs(day?: number, part?: Part): string[] {
+  if (!day) return ['src/**/*.test.ts'];
+  const dir = `src/days/${pad(day)}`;
+  const unitTests = part
+    ? [`${dir}/*.test.ts`, `${dir}/part${part}/**/*.test.ts`]
+    : [`${dir}/**/*.test.ts`];
+  return ['src/solutions.test.ts', ...unitTests];
 }

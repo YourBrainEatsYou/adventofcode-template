@@ -4,7 +4,10 @@ import { dirname, resolve } from 'node:path';
 
 import { inputFile, ROOT } from '#lib/paths.ts';
 
-export const YEAR: number = JSON.parse(readFileSync(resolve(ROOT, 'aoc.config.json'), 'utf8')).year;
+const config = JSON.parse(readFileSync(resolve(ROOT, 'aoc.config.json'), 'utf8'));
+export const YEAR: number = config.year;
+/** `pnpm solve` skips Puzzles whose last recorded time is above this, unless named or forced. */
+export const SLOW_THRESHOLD_MS: number = config.slowThresholdMs ?? 5000;
 
 /**
  * AoC asks automated clients to identify themselves. Uses this repo's own

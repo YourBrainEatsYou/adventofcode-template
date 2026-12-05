@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { expect, it } from 'vitest';
 
-import { listExamples, nextExampleName } from '#lib/paths.ts';
+import { listExamples, nextExampleName, testGlobs } from '#lib/paths.ts';
 
 /** A Day folder with the given files (paths relative to it, e.g. `part1/example.txt`). */
 function dayDirWith(files: Record<string, string>): string {
@@ -93,4 +93,20 @@ it('names the next Example: the first one not used in any of the folders', () =>
   expect(nextExampleName([join(day, 'part2')])).toBe('example');
   expect(nextExampleName([day, join(day, 'part2')])).toBe('example2');
   expect(nextExampleName([day, join(day, 'part1')])).toBe('example3');
+});
+
+it('runs every test file when no Day is selected', () => {
+  expect(testGlobs()).toEqual(['src/**/*.test.ts']);
+});
+
+it('scopes a Day to its Examples and its own unit tests', () => {
+  expect(testGlobs(5)).toEqual(['src/solutions.test.ts', 'src/days/05/**/*.test.ts']);
+});
+
+it("scopes a Puzzle to its Examples, the Day's unit tests and its own, not the other Puzzle's", () => {
+  expect(testGlobs(5, 1)).toEqual([
+    'src/solutions.test.ts',
+    'src/days/05/*.test.ts',
+    'src/days/05/part1/**/*.test.ts',
+  ]);
 });

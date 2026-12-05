@@ -1,8 +1,8 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { ensureInput } from '#lib/aoc.ts';
+import { ensureInput, SLOW_THRESHOLD_MS } from '#lib/aoc.ts';
 import { formatMs } from '#lib/format.ts';
 import {
   listDays,
@@ -11,9 +11,11 @@ import {
   pad,
   parseSelection,
   partDir,
+  readTimings,
   TIMINGS_FILE,
   type Part,
 } from '#lib/paths.ts';
+import { isSkipped } from '#lib/slow.ts';
 
 /**
  * Times a solver realistically: the first call yields the answer but also pays for V8 warmup
@@ -39,7 +41,6 @@ async function bench(solve: (input: string) => unknown, input: string) {
   return { answer, ms: samples[Math.floor(samples.length / 2)] || -1 };
 }
 
-type Timings = Record<string, Partial<Record<Part, number>>>;
 type Row = {
   day: number;
   part: Part;
@@ -52,15 +53,15 @@ type Row = {
 const argv = process.argv.slice(2);
 const useExample = argv.includes('--example');
 const useBenchmark = !useExample && !argv.includes('--once');
+const force = argv.includes('--force');
 const { day, part } = parseSelection(argv.filter((a) => !a.startsWith('--')));
 
-const timings: Timings = existsSync(TIMINGS_FILE)
-  ? JSON.parse(readFileSync(TIMINGS_FILE, 'utf8'))
-  : {};
+const timings = readTimings();
 
 const days = day ? [day] : listDays();
 const rows: Row[] = [];
 let failed = false;
+let skipped = 0;
 
 /** What one Puzzle runs against: its Examples with --example, otherwise the Input. */
 type Run = { name: string; read: () => Promise<string>; expected?: string };
@@ -75,6 +76,23 @@ const runsFor = (d: number, dir: string): Run[] =>
 
 for (const d of days) {
   for (const p of listParts(d).filter((x) => !part || x === part)) {
+    const recordedMs = timings[pad(d)]?.[p];
+    if (
+      isSkipped({
+        recordedMs,
+        thresholdMs: SLOW_THRESHOLD_MS,
+        partNamed: part !== undefined,
+        force,
+        useExample,
+      })
+    ) {
+      skipped++;
+      console.log(
+        `Day ${pad(d)} · Puzzle ${p}: ⏭️  skipped, last run took ${formatMs(recordedMs ?? 0)} (run \`pnpm solve ${d} ${p}\` or add --force)`,
+      );
+      continue;
+    }
+
     const dir = partDir(d, p);
     const runs = runsFor(d, dir);
     if (runs.length === 0) {
@@ -139,6 +157,11 @@ if (rows.length > 1) {
   );
   console.log(`\nTotal: ${formatMs(total)}`);
 }
-if (rows.length === 0 && !failed)
+if (skipped > 0) {
+  console.log(
+    `\nSkipped ${skipped} slow Puzzle${skipped > 1 ? 's' : ''} (over ${formatMs(SLOW_THRESHOLD_MS)}); --force runs them`,
+  );
+}
+if (rows.length === 0 && !failed && skipped === 0)
   console.log('Nothing to run. Create a Day with: pnpm init-day <day>');
 process.exit(failed ? 1 : 0);

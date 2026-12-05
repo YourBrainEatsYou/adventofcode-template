@@ -4,7 +4,16 @@ import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { listDays, listExamples, listParts, pad, partDir, inputFile } from '#lib/paths.ts';
+import {
+  inputFile,
+  listDays,
+  listExamples,
+  listParts,
+  pad,
+  partDir,
+  readTimings,
+} from '#lib/paths.ts';
+import { inputTimeoutMs } from '#lib/slow.ts';
 
 const dayFilter = process.env.AOC_DAY ? Number(process.env.AOC_DAY) : undefined;
 const partFilter = process.env.AOC_PART ? Number(process.env.AOC_PART) : undefined;
@@ -15,6 +24,7 @@ const load = async (day: number, part: number) =>
     input: string,
   ) => string | number | Promise<string | number>;
 
+const timings = readTimings();
 const days = listDays().filter((d) => !dayFilter || d === dayFilter);
 
 if (days.length === 0) {
@@ -43,10 +53,14 @@ for (const day of days) {
 
       const real = readTrim(resolve(dir, 'answer.txt'));
       if (real !== '' && existsSync(inputFile(day))) {
-        it(`puzzle ${part}: input`, async () => {
-          const solve = await load(day, part);
-          expect(String(await solve(readFileSync(inputFile(day), 'utf8')))).toBe(real);
-        });
+        it(
+          `puzzle ${part}: input`,
+          async () => {
+            const solve = await load(day, part);
+            expect(String(await solve(readFileSync(inputFile(day), 'utf8')))).toBe(real);
+          },
+          inputTimeoutMs(timings[pad(day)]?.[part]),
+        );
       }
     }
   });

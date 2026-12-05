@@ -20,6 +20,17 @@ export function parse(input: string): string[] {
 }
 `;
 
+const SHARED_TEST_TEMPLATE = `import { describe, expect, it } from 'vitest';
+
+import { parse } from './shared.ts';
+
+describe('parse', () => {
+  it('splits the Input into lines', () => {
+    expect(parse('a\\nb\\n')).toEqual(['a', 'b']);
+  });
+});
+`;
+
 const SOLUTION_TEMPLATE = `export default function solve(input: string): string | number {
   return 0;
 }
@@ -44,7 +55,10 @@ function writeIfMissing(file: string, content: string) {
 }
 
 mkdirSync(dayDir(day), { recursive: true });
-if (withShared) writeIfMissing(resolve(dayDir(day), 'shared.ts'), SHARED_TEMPLATE);
+if (withShared) {
+  writeIfMissing(resolve(dayDir(day), 'shared.ts'), SHARED_TEMPLATE);
+  writeIfMissing(resolve(dayDir(day), 'shared.test.ts'), SHARED_TEST_TEMPLATE);
+}
 
 for (const part of [1, 2] as const) {
   const dir = partDir(day, part);
